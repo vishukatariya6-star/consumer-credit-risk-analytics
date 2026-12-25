@@ -1,4 +1,5 @@
 import io
+import os
 from pathlib import Path
 from urllib.parse import quote_plus
 import numpy as np
@@ -8,7 +9,7 @@ from sqlalchemy import create_engine
 
 # ================= CONFIGURATION =================
 PG_USER = "postgres"
-PG_PASS_RAW = "Vishu123"  # <-- PUT YOUR PGADMIN 4 PASSWORD HERE
+PG_PASS_RAW = os.getenv("PG_PASSWORD", "")  # set PG_PASSWORD before running
 PG_HOST = "localhost"
 PG_PORT = "5432"  # <-- Change to "5433" only if pgAdmin uses 5433
 PG_DB = "credit_risk_db"
@@ -200,8 +201,13 @@ def fast_load_to_postgres(df, table_name):
         conn.close()
 
 
+# Drop old tables (and dependent views) so the script can be re-run
+with engine.begin() as conn:
+    for t in ["bureau", "previous_applications", "applications"]:
+        conn.exec_driver_sql(f"DROP TABLE IF EXISTS {t} CASCADE")
+
 fast_load_to_postgres(apps, "applications")
 fast_load_to_postgres(bureau, "bureau")
 fast_load_to_postgres(prev, "previous_applications")
 
-print("\nALL DONE! Phase 1 complete. Now verify row counts in pgAdmin 4.")
+print("\nALL DONE! Now run the SQL files in sql/.")
