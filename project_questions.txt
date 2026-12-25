@@ -1,0 +1,255 @@
+========================================================================
+
+PROJECT: CONSUMER CREDIT RISK & LOAN DEFAULT ANALYTICS
+
+DATABASE: credit_risk_db (PostgreSQL / pgAdmin 4)
+
+TABLES: applications, bureau, previous_applications (Key: sk_id_curr)
+
+========================================================================
+
+
+
+------------------------------------------------------------------------
+
+PART 1: DATABASE SETUP & INTEGRITY (pgAdmin 4)
+
+------------------------------------------------------------------------
+
+[ ] 0.1 Primary Keys:
+
+        Teeno tables par Primary Keys lagao:
+
+        - applications (sk_id_curr)
+
+        - bureau (sk_id_bureau)
+
+        - previous_applications (sk_id_prev)
+
+
+
+[ ] 0.2 Foreign Keys & Indexes:
+
+        - bureau aur previous_applications ko sk_id_curr Foreign Key se
+
+          applications table ke saath link karo.
+
+        - Fast joins ke liye sk_id_curr aur target columns par Indexes banao.
+
+
+
+
+
+------------------------------------------------------------------------
+
+PART 2: SQL BUSINESS QUESTIONS (12 QUESTIONS)
+
+------------------------------------------------------------------------
+
+
+
+--- LEVEL 1: PORTFOLIO & CUSTOMER PROFILE (applications table) ---
+
+
+
+[ ] Q1. Overall Portfolio Health:
+
+        Total loan applications, total defaults (target = 1), overall
+
+        Default Rate (%), total disbursed credit (amt_credit), total
+
+        Defaulted Exposure, aur Capital at Risk (%) nikalo.
+
+
+
+[ ] Q2. Loan Type Risk:
+
+        name_contract_type (Cash loans vs Revolving loans) mein kis loan
+
+        type ka default rate aur defaulted exposure zyada hai?
+
+
+
+[ ] Q3. Age & Demographic Risk:
+
+        Har age_band aur code_gender ke hisaab se total loans aur default
+
+        rate (%) nikalo. Kaunsa age group sabse zyada aur sabse kam
+
+        default karta hai?
+
+
+
+[ ] Q4. Income Tier vs DTI Risk Matrix:
+
+        Har income_tier aur dti_band combination ka total loans, defaults,
+
+        default rate (%), aur defaulted exposure nikalo. Check karo ki kya
+
+        high DTI wale log sach mein zyada default karte hain.
+
+
+
+[ ] Q5. Employment & Occupation Risk:
+
+        occupation_type ke hisaab se top 5 sabse risky occupations aur top
+
+        5 sabse safe occupations nikalo (sirf wahi occupations rakho jahan
+
+        kam se kam 1,000 applications hon).
+
+
+
+[ ] Q6. External Credit Score Impact (ext_source_2):
+
+        Applicants ko ext_source_2 score ke basis par 4 buckets mein baanto
+
+        (<0.30, 0.30-0.50, 0.50-0.70, >0.70) aur check karo ki score girne
+
+        par default rate kitni tezi se badhta hai.
+
+
+
+
+
+--- LEVEL 2: MULTI-TABLE CREDIT HISTORY (applications + bureau + prev) ---
+
+(Note: Pehle bureau aur previous_applications ko sk_id_curr par CTE mein
+
+ aggregate karna, phir applications ke saath LEFT JOIN karna.)
+
+
+
+[ ] Q7. External Bureau Overdue Impact:
+
+        bureau table se har customer ka total external loans, total external
+
+        debt (amt_credit_sum_debt), aur total overdue nikalo. Customers ko
+
+        3 groups mein baanto:
+
+        - Has Overdue History
+
+        - Clean Bureau History
+
+        - No Bureau History
+
+        Teeno groups ka default rate (%) compare karo.
+
+
+
+[ ] Q8. Active External Loans Load:
+
+        Jin customers ke paas dusre banks mein zyada Active loans
+
+        (credit_active = 'Active') chal rahe hain (0, 1-2, 3-5, 6+ loans),
+
+        kya unka default rate badhta hai?
+
+
+
+[ ] Q9. Prior Refusal Impact:
+
+        previous_applications se count karo ki har customer ki pichhli
+
+        kitni applications 'Refused' hui thin. Customers ko 3 buckets mein
+
+        baanto (0 Refusals, 1 Refusal, 2+ Refusals) aur default rate (%)
+
+        aur defaulted exposure compare karo.
+
+
+
+[ ] Q10. Reject Reasons Deep-Dive:
+
+         Pichhli refused applications mein sabse common code_reject_reason
+
+         (excluding 'XAP') kaunse the, aur kin reject reasons wale customers
+
+         ne current loan mein sabse zyada default kiya?
+
+
+
+
+
+--- LEVEL 3: ADVANCED ANALYTICS & POLICY SIMULATION (Window Functions) ---
+
+
+
+[ ] Q11. Top Riskiest Segments + Risk Index:
+
+         name_income_type, name_education_type, aur name_contract_type ke
+
+         har combination (minimum 500 loans) ka default rate nikalo. Window
+
+         function se rank karo aur Risk Index calculate karo:
+
+         Risk Index = Segment Default Rate / Overall Portfolio Default Rate.
+
+
+
+[ ] Q12. Master View & Underwriting Policy Simulation:
+
+         Teeno tables ka summary combine karke ek Master View banao aur
+
+         har applicant ko High Risk, Medium Risk, ya Low Risk tier do
+
+         (apne business rules ke hisaab se — jaise 2+ refusals, bureau
+
+         overdue > 0, ya low ext_source_2).
+
+         Calculate karo: High Risk tier mein total portfolio ke kitne %
+
+         loans aate hain aur woh total defaults aur defaulted capital ka
+
+         kitna % capture karte hain?
+
+
+
+
+
+------------------------------------------------------------------------
+
+PART 3: POWER BI DASHBOARD CHECKLIST (SQL ke baad)
+
+------------------------------------------------------------------------
+
+[ ] Connect Power BI Desktop to PostgreSQL (credit_risk_db).
+
+[ ] Page 1 - Portfolio Risk Overview:
+
+    - KPI Cards: Total Loans, Total Credit, Default Rate %, Defaulted
+
+      Exposure, Capital at Risk %.
+
+    - Charts: Income Tier x DTI Band, Age Band, Bureau Risk Flag.
+
+    - Slicers: Contract Type, Income Type, Gender, Underwriting Risk Tier.
+
+[ ] Page 2 - Underwriting & Risk Drivers:
+
+    - Charts: Prior Refusals Impact, Top Riskiest Segments (with Risk
+
+      Index), Risk Tier Breakdown (% of Loans vs % of Defaulted Capital).
+
+    - Interactive What-If / Filter: High-Risk loans rokne par kitna capital
+
+      bachaya ja sakta hai?
+
+
+
+
+
+------------------------------------------------------------------------
+
+PART 4: EXECUTIVE DECK & GITHUB README (Final Step)
+
+------------------------------------------------------------------------
+
+[ ] 1. Problem: Bank ka current default % aur capital at risk kitna hai?
+
+[ ] 2. Root Causes: Data ke hisaab se top 3 red flags kaunse hain?
+
+[ ] 3. Action Plan: Recommended underwriting rules se kitne % good loans
+
+       par asar padega aur kitne % defaulted capital bach jayega?
